@@ -36,7 +36,6 @@ DEPARTMENTS = {
 
     "management": {
         "aliases": [
-            "management",
             "mgmt"
         ],
         "message": (
@@ -65,7 +64,6 @@ DEPARTMENTS = {
 
     "human resource": {
         "aliases": [
-            "human resource",
             "human resources",
             "hr"
         ],
@@ -79,7 +77,6 @@ DEPARTMENTS = {
 
     "moderator": {
         "aliases": [
-            "moderator",
             "moderators",
             "mod",
             "mods"
@@ -182,37 +179,68 @@ class Hired(commands.Cog):
                 f"{available}"
             )
 
-        # Resolve announcement channel
+        # Resolve channels
 
         announcement_channel = await self.get_channel(
             ANNOUNCEMENT_CHANNEL_ID
         )
 
         if announcement_channel is None:
-
             return await ctx.send(
-                "The announcement channel is not configured "
-                "or could not be found."
+                "The announcement channel could not be found."
             )
-
-        # Resolve logging channel
 
         log_channel = await self.get_channel(
             STAFF_LOG_CHANNEL_ID
         )
 
         if log_channel is None:
-
             return await ctx.send(
-                "The staff logging channel is not configured "
-                "or could not be found."
+                "The staff logging channel could not be found."
             )
 
-        # Build announcement
+        # Build announcement embed
 
         announcement = department_data["message"].format(
             user=member.mention,
             staff=ctx.author.mention
+        )
+
+        announcement_embed = discord.Embed(
+            description=announcement,
+            color=discord.Color.green(),
+            timestamp=discord.utils.utcnow()
+        )
+
+        announcement_embed.set_author(
+            name="New Staff Member Hired",
+            icon_url=member.display_avatar.url
+        )
+
+        announcement_embed.set_thumbnail(
+            url=member.display_avatar.url
+        )
+
+        announcement_embed.add_field(
+            name="New Staff Member",
+            value=member.mention,
+            inline=True
+        )
+
+        announcement_embed.add_field(
+            name="Department",
+            value=department_name.title(),
+            inline=True
+        )
+
+        announcement_embed.add_field(
+            name="Approved By",
+            value=ctx.author.mention,
+            inline=False
+        )
+
+        announcement_embed.set_footer(
+            text="Staff Recruitment • Hiring Announcement"
         )
 
         # Send announcement
@@ -220,7 +248,7 @@ class Hired(commands.Cog):
         try:
 
             await announcement_channel.send(
-                announcement,
+                embed=announcement_embed,
                 allowed_mentions=discord.AllowedMentions(
                     users=True,
                     roles=False,
@@ -235,56 +263,58 @@ class Hired(commands.Cog):
                 "Check my channel permissions."
             )
 
-        # Build hiring log
+        # Build staff hiring log
 
         timestamp = discord.utils.utcnow()
 
-        embed = discord.Embed(
+        log_embed = discord.Embed(
             title="New Staff Member Hired",
             color=discord.Color.green(),
             timestamp=timestamp
         )
 
-        embed.add_field(
+        log_embed.add_field(
             name="Applicant",
             value=f"{member.mention}\n`{member.id}`",
             inline=True
         )
 
-        embed.add_field(
+        log_embed.add_field(
             name="Department",
             value=department_name.title(),
             inline=True
         )
 
-        embed.add_field(
+        log_embed.add_field(
             name="Approved By",
             value=f"{ctx.author.mention}\n`{ctx.author.id}`",
             inline=True
         )
 
-        embed.add_field(
+        log_embed.add_field(
             name="Announcement Channel",
             value=announcement_channel.mention,
             inline=False
         )
 
-        embed.set_footer(
+        log_embed.set_footer(
             text="Hired Plugin • Recruitment Log"
         )
 
-        # Send hiring log
+        # Send staff hiring log
 
         try:
 
-            await log_channel.send(embed=embed)
+            await log_channel.send(
+                embed=log_embed
+            )
 
         except discord.HTTPException:
 
             return await ctx.send(
                 "The announcement was sent, but the staff "
-                "log could not be delivered. Please check "
-                "the logging channel permissions."
+                "log could not be delivered. Check the "
+                "logging channel permissions."
             )
 
         # Confirmation
@@ -294,10 +324,9 @@ class Hired(commands.Cog):
             f"**{department_name.title()}**."
         )
 
-
-# ==========================================
-# ERROR HANDLER
-# ==========================================
+    # --------------------------------------
+    # ERROR HANDLER
+    # --------------------------------------
 
     @hired.error
     async def hired_error(self, ctx, error):
@@ -317,12 +346,6 @@ class Hired(commands.Cog):
                 "Please mention a valid server member."
             )
 
-        elif isinstance(error, commands.MissingPermissions):
-
-            await ctx.send(
-                "You don't have permission to use this command."
-            )
-
         elif isinstance(error, commands.NoPrivateMessage):
 
             return
@@ -330,11 +353,3 @@ class Hired(commands.Cog):
         else:
 
             raise error
-
-
-# ==========================================
-# SETUP
-# ==========================================
-
-async def setup(bot):
-    await bot.add_cog(Hired(bot))
