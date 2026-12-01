@@ -353,3 +353,10 @@ class Hired(commands.Cog):
         else:
 
             raise error
+
+# ==========================================
+# PLUGIN SETUP
+# ==========================================
+
+async def setup(bot):
+    await bot.add_cog(Hired(bot))
