@@ -1,4 +1,3 @@
-
 import discord
 from discord.ext import commands
 
@@ -243,27 +242,25 @@ class Hired(commands.Cog):
             text="Staff Recruitment • Hiring Announcement"
         )
 
-       
-# Send announcement
+        # Send announcement
 
-try:
+        try:
 
-    await announcement_channel.send(
-        content=member.mention,
-        embed=announcement_embed,
-        allowed_mentions=discord.AllowedMentions(
-            users=True,
-            roles=False,
-            everyone=False
-        )
-    )
+            await announcement_channel.send(
+                embed=announcement_embed,
+                allowed_mentions=discord.AllowedMentions(
+                    users=True,
+                    roles=False,
+                    everyone=False
+                )
+            )
 
-except discord.HTTPException:
+        except discord.HTTPException:
 
-    return await ctx.send(
-        "I couldn't send the hiring announcement. "
-        "Check my channel permissions."
-    )
+            return await ctx.send(
+                "I couldn't send the hiring announcement. "
+                "Check my channel permissions."
+            )
 
         # Build staff hiring log
 
